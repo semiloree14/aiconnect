@@ -1,49 +1,141 @@
-<!doctype html>
+<!DOCTYPE html>
 <!--
-  A bookshop page with no build step. One script tag from jsDelivr defines <aiconnect-chat>, and the chat
-  reads the shop's tools from the MCP server that server.mjs runs at /api/mcp. The visitor's own AI
-  account answers, through AI Wallet or a sign in to OpenRouter.
+  MoodReads: a pink-themed book discovery shop powered by TensorPass AI Connect.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bookshop with an AI Connect chat</title>
+
+    <title>MoodReads | Find your next favourite book</title>
+
     <link rel="mcp" href="/mcp/server-card" />
-    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      defer
+    ></script>
+
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         margin: 0;
-        background: var(--aic-ground);
-        color: var(--aic-ink);
+        background: #fff5f6;
+        color: #49363d;
         font-family: system-ui, sans-serif;
       }
 
       main {
         display: grid;
-        gap: 20px;
-        max-width: 760px;
+        gap: 22px;
+        max-width: 850px;
         margin: 0 auto;
-        padding: 32px 20px 80px;
+        padding: 48px 24px 80px;
+      }
+
+      .brand {
+        color: #c17d91;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
       }
 
       h1 {
         margin: 0;
-        font-size: clamp(30px, 4vw, 42px);
-        letter-spacing: -0.02em;
+        max-width: 650px;
+        font-size: clamp(36px, 6vw, 58px);
+        line-height: 1.1;
+        letter-spacing: -0.04em;
+      }
+
+      h2 {
+        margin: 0;
+        color: #a9687e;
+        font-size: 24px;
       }
 
       p {
         margin: 0;
-        color: var(--aic-muted);
+        max-width: 620px;
+        color: #856d76;
         font-size: 17px;
-        line-height: 1.5;
+        line-height: 1.7;
+      }
+
+      .tagline {
+        color: #bd8295;
+        font-size: 15px;
+        font-style: italic;
+      }
+
+      .about {
+        margin-top: 12px;
+        padding: 24px;
+        border: 1px solid #f0d9df;
+        border-radius: 20px;
+        background: #fffafb;
+      }
+
+      .about h2 {
+        margin-bottom: 12px;
+      }
+
+      .about p {
+        font-size: 15px;
+      }
+
+      .mood-section {
+        margin-top: 20px;
+      }
+
+      .mood-section h2 {
+        margin-bottom: 8px;
+      }
+
+      .mood-section > p {
+        margin-bottom: 18px;
+        font-size: 15px;
+      }
+
+      .mood-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 12px;
+      }
+
+      .mood-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 20px 12px;
+        border: 1px solid #f0d9df;
+        border-radius: 18px;
+        background: #fffafb;
+        color: #856d76;
+        text-decoration: none;
+        font-size: 25px;
+        transition: transform 0.2s, background 0.2s;
+      }
+
+      .mood-card span {
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .mood-card:hover {
+        background: #fce9ee;
+        transform: translateY(-3px);
       }
 
       .frame-notice {
         padding: 12px 16px;
-        border: 1px solid var(--aic-border);
-        border-radius: 12px;
+        border: 1px solid #f0d9df;
+        border-radius: 16px;
+        background: #fffafb;
       }
 
       .frame-notice[hidden] {
@@ -52,24 +144,235 @@
 
       aiconnect-chat {
         --aic-inline-height: 640px;
+        --aic-ground: #fffdfd;
+        --aic-ink: #49363d;
+        --aic-muted: #856d76;
+        --aic-border: #f0dce1;
+        margin-top: 16px;
+      }
+
+      footer {
+        padding: 20px 0;
+        color: #bd8295;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      @media (max-width: 480px) {
+        main {
+          padding: 32px 18px 60px;
+        }
+
+        .mood-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .featured {
+        margin-top: 24px;
+      }
+
+      .featured h2 {
+        margin-bottom: 8px;
+      }
+
+      .featured > p {
+        margin-bottom: 22px;
+        font-size: 15px;
+      }
+
+      .book-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+      }
+
+      .book-card {
+        padding: 14px;
+        border: 1px solid #f0d9df;
+        border-radius: 18px;
+        background: #fffafb;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .book-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(169, 104, 126, 0.12);
+      }
+
+      .book-card img {
+        display: block;
+        width: 100%;
+        height: 230px;
+        object-fit: contain;
+        border-radius: 10px;
+        background: #fce9ee;
+      }
+
+      .book-card h3 {
+        margin: 14px 0 5px;
+        color: #a9687e;
+        font-size: 17px;
+      }
+
+      .book-card span {
+        color: #bd8295;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .book-card p {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .book-link {
+        display: inline-block;
+        margin-top: 14px;
+        color: #b66f87;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .book-link:hover {
+        text-decoration: underline;
       }
     </style>
   </head>
+
   <body>
     <main>
-      <h1>Books for every mood</h1>
-      <p>Ask the chat for a book. It searches this shop's catalog with its MCP tool and answers on your own AI account.</p>
-      <p class="frame-notice" hidden>
-        AI Wallet works on top level pages. Open this preview in its own tab to answer with the wallet, or sign in
-        to OpenRouter from the chat.
+      <span class="brand">MOODREADS</span>
+
+      <p class="tagline">A little escape, one page at a time.</p>
+
+      <h1>Find a book that feels right.</h1>
+
+      <p>
+        Not sure what to read next? Tell MoodReads how you're feeling, and let
+        your personal AI assistant find your next favourite book.
       </p>
-      <aiconnect-chat variant="inline" mcp="/api/mcp" heading="Bookshop assistant" credit
-        system="You recommend books from this site's catalog. Search the catalog before each recommendation. Answer in the visitor's language."
-        suggestions='["A calm book for tonight", "An adventure under 320 pages"]'
-        tool-labels='{"search_books": "Searching the catalog"}'></aiconnect-chat>
+
+      <section class="about">
+        <h2>Reading should feel personal.</h2>
+        <p>
+          Whether you're looking for comfort, romance, adventure or a little
+          escape from reality, MoodReads helps you discover stories that match
+          your mood. Just tell our AI companion how you're feeling and let it
+          find your next read.
+        </p>
+      </section>
+
+      <section class="mood-section">
+        <h2>What are you in the mood for?</h2>
+
+        <p>
+          Every mood deserves a good story. Pick a feeling and tell MoodReads
+          what you're looking for.
+        </p>
+
+        <div class="mood-grid">
+          <a class="mood-card" href="#mood-chat">
+            🌷
+            <span>Comfort</span>
+          </a>
+
+          <a class="mood-card" href="#mood-chat">
+            💗
+            <span>Romance</span>
+          </a>
+
+          <a class="mood-card" href="#mood-chat">
+            🔎
+            <span>Mystery</span>
+          </a>
+
+          <a class="mood-card" href="#mood-chat">
+            ✨
+            <span>Adventure</span>
+          </a>
+
+          <a class="mood-card" href="#mood-chat">
+            🌱
+            <span>Personal growth</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="featured">
+        <h2>A little something to get you started</h2>
+        <p>Three stories worth adding to your reading list.</p>
+
+        <div class="book-grid">
+          <article
+            class="book-card"
+            onclick="document.querySelector('#mood-chat').scrollIntoView({ behavior: 'smooth' })"
+          >
+            <img
+              src="https://covers.openlibrary.org/b/isbn/9781786892737-L.jpg"
+              alt="The Midnight Library book cover"
+            />
+            <h3>The Midnight Library</h3>
+            <span>Matt Haig</span>
+            <p>
+              A thoughtful story about choices, possibilities and second
+              chances.
+            </p>
+            <a class="book-link" href="#mood-chat">Explore this book →</a>
+          </article>
+
+          <article
+            class="book-card"
+            onclick="document.querySelector('#mood-chat').scrollIntoView({ behavior: 'smooth' })"
+          >
+            <img
+              src="https://covers.openlibrary.org/b/isbn/9781501161933-L.jpg"
+              alt="The Seven Husbands of Evelyn Hugo book cover"
+            />
+            <h3>The Seven Husbands of Evelyn Hugo</h3>
+            <span>Taylor Jenkins Reid</span>
+            <p>A captivating story of love, ambition and secrets.</p>
+            <a class="book-link" href="#mood-chat">Explore this book →</a>
+          </article>
+
+          <article
+            class="book-card"
+            onclick="document.querySelector('#mood-chat').scrollIntoView({ behavior: 'smooth' })"
+          >
+            <img
+              src="https://covers.openlibrary.org/b/isbn/9781409181637-L.jpg"
+              alt="The Silent Patient book cover"
+            />
+            <h3>The Silent Patient</h3>
+            <span>Alex Michaelides</span>
+            <p>A psychological mystery filled with secrets and suspense.</p>
+            <a class="book-link" href="#mood-chat">Explore this book →</a>
+          </article>
+        </div>
+      </section>
+
+      <p class="frame-notice" hidden>
+        AI Wallet works on top level pages. Open this preview in its own tab to
+        answer with the wallet, or sign in to OpenRouter from the chat.
+      </p>
+
+      <aiconnect-chat
+        id="mood-chat"
+        variant="inline"
+        mcp="/api/mcp"
+        heading="Your MoodReads companion"
+        credit
+        system="You are MoodReads, a warm, thoughtful and friendly book discovery companion. Your goal is to help visitors find books that match their current mood, interests and reading preferences. Always search this site's catalog before recommending a book. Only recommend books returned by the catalog search. Never invent books or claim a book is available if it was not returned. Explain briefly why each recommendation matches the visitor's mood. Be conversational, encouraging and never pushy. If the visitor is unsure what they want, ask a gentle question to help them decide. Answer in the visitor's language."
+        suggestions='["I need a comforting read", "Recommend a romantic love story", "I want a gripping mystery", "Find me an exciting adventure", "Recommend a book about personal growth"]'
+        tool-labels='{"search_books": "Finding books that match your mood..."}'
+      ></aiconnect-chat>
+
+      <footer>Made with love for readers. © MoodReads</footer>
     </main>
+
     <script>
-      // In an editor's preview frame, such as StackBlitz's, the page says how to reach AI Wallet.
+      // AI Wallet works on top-level pages, not inside editor preview frames.
       if (window.top !== window) {
         document.querySelector('.frame-notice').hidden = false;
       }
